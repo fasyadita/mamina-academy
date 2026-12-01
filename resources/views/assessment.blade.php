@@ -11,6 +11,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -65,56 +66,44 @@
             </h1>
 
             <p class="text-[#64748B] text-base md:text-lg max-w-2xl mb-8 leading-relaxed">
-                Temukan peta peran kalian berdua dalam bisnis baby spa atau praktik bidan — dan tahu persis bagian mana yang perlu diperkuat.
+                Temukan peta peran kalian berdua dalam bisnis baby spa atau praktik bidan dan tahu persis bagian mana yang perlu diperkuat.
             </p>
 
             <!-- 2 Role Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl mb-8">
                 <!-- Card Suami -->
                 <div class="bg-[#FAF7F2] rounded-3xl p-8 border border-[#EBE4D8] shadow-sm text-center flex flex-col items-center hover:shadow-md transition-shadow">
-                    <div class="w-16 h-16 rounded-full bg-[#D8F3DC] flex items-center justify-center mb-4 text-2xl">
-                        👨‍💼
+                    <div class="w-16 h-16 rounded-full bg-[#D8F3DC] text-[#2A9D8F] flex items-center justify-center mb-4 text-3xl">
+                        <i class="fa-solid fa-user-tie"></i>
                     </div>
                     <span class="text-xs uppercase tracking-widest font-bold text-[#2A9D8F] mb-1">SUAMI</span>
                     <h3 class="text-xl font-bold text-[#264653] mb-6">Bisnis & Sistem</h3>
 
-                    <ul class="space-y-3 text-left w-full max-w-[220px] text-sm text-[#5C6B73]">
-                        <li class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#2A9D8F]"></span>
-                            <span>Rencana bisnis</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#2A9D8F]"></span>
-                            <span>Pembukuan & keuangan</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#2A9D8F]"></span>
-                            <span>Data & statistik</span>
-                        </li>
+                    <ul class="space-y-3 text-left w-full max-w-[240px] text-sm text-[#5C6B73]">
+                        @foreach ($categories->where('role', 'husband') as $cat)
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-2 h-2 rounded-full bg-[#2A9D8F] shrink-0"></span>
+                                <span>{{ $cat->category_name }}</span>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
 
                 <!-- Card Istri -->
                 <div class="bg-[#FAF7F2] rounded-3xl p-8 border border-[#EBE4D8] shadow-sm text-center flex flex-col items-center hover:shadow-md transition-shadow">
-                    <div class="w-16 h-16 rounded-full bg-[#FFE5D9] flex items-center justify-center mb-4 text-2xl">
-                        👩‍⚕️
+                    <div class="w-16 h-16 rounded-full bg-[#FFE5D9] text-[#E76F51] flex items-center justify-center mb-4 text-3xl">
+                        <i class="fa-solid fa-user-doctor"></i>
                     </div>
                     <span class="text-xs uppercase tracking-widest font-bold text-[#E76F51] mb-1">ISTRI</span>
                     <h3 class="text-xl font-bold text-[#264653] mb-6">Kapabilitas & Layanan</h3>
 
-                    <ul class="space-y-3 text-left w-full max-w-[220px] text-sm text-[#5C6B73]">
-                        <li class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#E76F51]"></span>
-                            <span>Kompetensi klinis</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#E76F51]"></span>
-                            <span>Desain menu layanan</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#E76F51]"></span>
-                            <span>Riset kebutuhan klien</span>
-                        </li>
+                    <ul class="space-y-3 text-left w-full max-w-[240px] text-sm text-[#5C6B73]">
+                        @foreach ($categories->where('role', 'wife') as $cat)
+                            <li class="flex items-center gap-2.5">
+                                <span class="w-2 h-2 rounded-full bg-[#E76F51] shrink-0"></span>
+                                <span>{{ $cat->category_name }}</span>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </div>

@@ -428,6 +428,7 @@
     <script>
         const categoriesData = @json($categories);
         const businessTypesData = @json($businessTypes);
+        const totalQuestionsCount = categoriesData.reduce((sum, cat) => sum + cat.questions.length, 0);
 
         let currentCategoryIndex = 0;
         let answers = {}; // { [question_id]: score }
@@ -493,115 +494,120 @@
             const cat = categoriesData[catIdx];
             if (!cat) return;
 
-            // 1. Role Badge
-            // Cek apakah semua 6 pertanyaan Istri (index 0, 1, 2) sudah dijawab
-            const isWifeSectionDone = categoriesData
-                .slice(0, 3)
-                .every(c => c.questions.every(q => !!answers[q.id]));
+            // Pisahkan kategori berdasarkan kolom 'role' dari database
+            const wifeCategories = categoriesData.filter(c => (c.role || 'wife') === 'wife');
+            const husbandCategories = categoriesData.filter(c => c.role === 'husband');
 
-            // Kosongkan role-badge atas karena sudah dibagi menjadi 2 section di stepper
+            // Cek apakah semua pertanyaan pada kategori Istri sudah dijawab
+            const isWifeSectionDone = wifeCategories.every(c => c.questions.every(q => !!answers[q.id]));
+            const isCurrentWife = (cat.role || 'wife') === 'wife';
+            const isHusbandLocked = !isWifeSectionDone && isCurrentWife;
+
             document.getElementById('role-badge').innerHTML = '';
 
             // Helper untuk merender daftar item per kelompok (Istri / Suami)
-            function buildGroupStepper(items, startIdx, activeColor, isLocked) {
+            function buildGroupStepper(items, activeColor, isLocked, subtitleText) {
                 let html = `<div class="space-y-4">`;
                 items.forEach((c, localIdx) => {
-                    const idx = startIdx + localIdx;
+                    // Cari index asli kategori ini di dalam categoriesData
+                    const idx = categoriesData.findIndex(item => item.id === c.id);
                     const isCurrent = idx === catIdx;
                     const isComplete = c.questions.every(q => !!answers[q.id]);
                     const canClick = !isLocked && (idx <= currentCategoryIndex || isComplete);
 
                     html += `
-            <div ${canClick ? `onclick="renderCategory(${idx})"` : ''}
-                 class="relative flex items-start gap-3.5 transition-all ${
-                     isLocked ? 'cursor-not-allowed' : canClick ? 'cursor-pointer hover:opacity-100' : 'cursor-default'
-                 } ${isCurrent ? 'opacity-100' : 'opacity-80'}">
-                
-                ${localIdx < items.length - 1 ? `
-                    <div class="absolute left-[13px] top-[26px] w-[2px] h-[calc(100%+4px)]"
-                         style="background-color: ${!isLocked && isComplete ? activeColor : '#E0D7C8'};"></div>
-                ` : ''}
+                        <div ${canClick ? `onclick="renderCategory(${idx})"` : ''}
+                             class="relative flex items-start gap-3.5 transition-all ${
+                                 isLocked ? 'cursor-not-allowed' : canClick ? 'cursor-pointer hover:opacity-100' : 'cursor-default'
+                             } ${isCurrent ? 'opacity-100' : 'opacity-80'}">
+                            
+                            ${localIdx < items.length - 1 ? `
+                                <div class="absolute left-[13px] top-[26px] w-[2px] h-[calc(100%+4px)]"
+                                     style="background-color: ${!isLocked && isComplete ? activeColor : '#E0D7C8'};"></div>
+                            ` : ''}
 
-                <div class="relative z-10">
-                    ${isLocked ? `
-                        <div class="w-7 h-7 rounded-full border-2 border-[#D5C9B8] bg-[#EFEAE1] flex items-center justify-center">
-                            <div class="w-2 h-2 rounded-full bg-[#C5B9A8]"></div>
-                        </div>
-                    ` : isComplete ? `
-                        <div class="w-7 h-7 rounded-full text-white flex items-center justify-center text-xs font-bold shadow-xs"
-                             style="background-color: ${activeColor};">✓</div>
-                    ` : isCurrent ? `
-                        <div class="w-7 h-7 rounded-full border-2 bg-[#FAF7F2] flex items-center justify-center"
-                             style="border-color: ${activeColor};">
-                            <div class="w-2.5 h-2.5 rounded-full" style="background-color: ${activeColor};"></div>
-                        </div>
-                    ` : `
-                        <div class="w-7 h-7 rounded-full border-2 border-[#D5C9B8] bg-[#FAF7F2] flex items-center justify-center">
-                            <div class="w-2 h-2 rounded-full bg-[#D5C9B8]"></div>
-                        </div>
-                    `}
-                </div>
+                            <div class="relative z-10">
+                                ${isLocked ? `
+                                    <div class="w-7 h-7 rounded-full border-2 border-[#D5C9B8] bg-[#EFEAE1] flex items-center justify-center">
+                                        <div class="w-2 h-2 rounded-full bg-[#C5B9A8]"></div>
+                                    </div>
+                                ` : isComplete ? `
+                                    <div class="w-7 h-7 rounded-full text-white flex items-center justify-center text-xs font-bold shadow-xs"
+                                         style="background-color: ${activeColor};">✓</div>
+                                ` : isCurrent ? `
+                                    <div class="w-7 h-7 rounded-full border-2 bg-[#FAF7F2] flex items-center justify-center"
+                                         style="border-color: ${activeColor};">
+                                        <div class="w-2.5 h-2.5 rounded-full" style="background-color: ${activeColor};"></div>
+                                    </div>
+                                ` : `
+                                    <div class="w-7 h-7 rounded-full border-2 border-[#D5C9B8] bg-[#FAF7F2] flex items-center justify-center">
+                                        <div class="w-2 h-2 rounded-full bg-[#D5C9B8]"></div>
+                                    </div>
+                                `}
+                            </div>
 
-                <div class="flex-1 min-w-0">
-                    <h4 class="text-sm font-bold leading-tight ${
-                        isLocked ? 'text-[#94A3B8]' : isCurrent ? 'text-[#264653]' : 'text-[#64748B]'
-                    }">
-                        ${c.category_name}
-                    </h4>
-                    <p class="text-[11px] text-[#94A3B8] truncate mt-0.5">
-                        ${startIdx === 0 ? 'Kapabilitas & layanan' : 'Bisnis & sistem'}
-                    </p>
-                </div>
-            </div>
-        `;
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-sm font-bold leading-tight ${
+                                    isLocked ? 'text-[#94A3B8]' : isCurrent ? 'text-[#264653]' : 'text-[#64748B]'
+                                }">
+                                    ${c.category_name}
+                                </h4>
+                                <p class="text-[11px] text-[#94A3B8] truncate mt-0.5">
+                                    ${subtitleText}
+                                </p>
+                            </div>
+                        </div>
+                    `;
                 });
                 html += `</div>`;
                 return html;
             }
 
-            const wifeCategories = categoriesData.slice(0, 3);
-            const husbandCategories = categoriesData.slice(3, 6);
-            const isHusbandLocked = !isWifeSectionDone && catIdx < 3;
-
             document.getElementById('stepper-container').className = 'space-y-6';
             document.getElementById('stepper-container').innerHTML = `
-    <!-- SECTION 1: BAGIAN ISTRI -->
-    <div>
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[#FFE5D9] text-[#E76F51] font-bold text-xs mb-4">
-            <span>👩‍⚕️</span><span>Bagian Istri</span>
-        </div>
-        <div class="pl-2">
-            ${buildGroupStepper(wifeCategories, 0, '#E76F51', false)}
-        </div>
-    </div>
+                <!-- SECTION 1: BAGIAN ISTRI -->
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[#FFE5D9] text-[#E76F51] font-bold text-xs mb-4">
+                        <span>👩‍⚕️</span><span>Bagian Istri</span>
+                    </div>
+                    <div class="pl-2">
+                        ${buildGroupStepper(wifeCategories, '#E76F51', false, 'Kapabilitas & layanan')}
+                    </div>
+                </div>
 
-    <div class="border-t border-[#E8DFD2]"></div>
+                <div class="border-t border-[#E8DFD2]"></div>
 
-    <!-- SECTION 2: BAGIAN SUAMI (Abu-abu / redup sebelum bagian Istri selesai) -->
-    <div class="transition-all duration-300 ${isHusbandLocked ? 'opacity-45 grayscale select-none' : 'opacity-100'}">
-        <div class="flex items-center justify-between mb-4">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl ${
-                isHusbandLocked ? 'bg-[#E2E8F0] text-[#64748B]' : 'bg-[#D8F3DC] text-[#2D6A4F]'
-            } font-bold text-xs">
-                <span>👨‍💼</span><span>Bagian Suami</span>
-            </div>
-            ${isHusbandLocked ? `<span class="text-[11px] font-medium text-[#94A3B8]">🔒 Terkunci</span>` : ''}
-        </div>
-        <div class="pl-2">
-            ${buildGroupStepper(husbandCategories, 3, '#2A9D8F', isHusbandLocked)}
-        </div>
-    </div>
-`;
+                <!-- SECTION 2: BAGIAN SUAMI -->
+                <div class="transition-all duration-300 ${isHusbandLocked ? 'opacity-45 grayscale select-none' : 'opacity-100'}">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl ${
+                            isHusbandLocked ? 'bg-[#E2E8F0] text-[#64748B]' : 'bg-[#D8F3DC] text-[#2D6A4F]'
+                        } font-bold text-xs">
+                            <span>👨‍💼</span><span>Bagian Suami</span>
+                        </div>
+                        ${isHusbandLocked ? `<span class="text-[11px] font-medium text-[#94A3B8]">🔒 Terkunci</span>` : ''}
+                    </div>
+                    <div class="pl-2">
+                        ${buildGroupStepper(husbandCategories, '#2A9D8F', isHusbandLocked, 'Bisnis & sistem')}
+                    </div>
+                </div>
+            `;
 
             // 3. Category Title
             document.getElementById('current-category-name').innerText = cat.category_name;
 
             // 4. Render Questions
+            // 4. Render Questions
             let questionsHtml = '';
+            const previousQuestionsCount = categoriesData
+                .slice(0, catIdx)
+                .reduce((sum, c) => sum + c.questions.length, 0);
+
             cat.questions.forEach((q, qIndex) => {
-                const qNum = (catIdx * 2) + (qIndex + 1);
+                const qNum = previousQuestionsCount + (qIndex + 1);
                 const currentScore = answers[q.id] || null;
 
+                // WAJIB ADA: Menyusun tombol lingkaran skor 1 - 5
                 let scalesHtml = '';
                 scaleLabels.forEach(opt => {
                     const isSelected = currentScore === opt.score;
@@ -630,7 +636,7 @@
                 questionsHtml += `
                     <div class="bg-[#FAF7F2] rounded-3xl p-6 md:p-8 border border-[#EBE4D8] shadow-sm">
                         <div class="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
-                            PERTANYAAN ${qNum}/12
+                            PERTANYAAN ${qNum}/${totalQuestionsCount}
                         </div>
                         <h3 class="text-base md:text-lg font-semibold text-[#2C3E50] leading-snug mb-8">
                             ${q.question}
@@ -654,12 +660,13 @@
 
         function updateProgressState() {
             const answeredCount = Object.keys(answers).length;
-            document.getElementById('answered-counter').innerText = `${answeredCount} / 12`;
-            document.getElementById('progress-bar-fill').style.width = `${(answeredCount / 12) * 100}%`;
+            document.getElementById('answered-counter').innerText = `${answeredCount} / ${totalQuestionsCount}`;
+            document.getElementById('progress-bar-fill').style.width = totalQuestionsCount > 0 ?
+                `${(answeredCount / totalQuestionsCount) * 100}%` :
+                '0%';
 
             const cat = categoriesData[currentCategoryIndex];
             const isCatComplete = cat.questions.every(q => !!answers[q.id]);
-
             const nextBtn = document.getElementById('btn-next-category');
             const nextText = document.getElementById('btn-next-text');
 

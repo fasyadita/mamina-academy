@@ -127,6 +127,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'category_name' => 'required|string|max:255',
+            'role'          => 'required|in:wife,husband',
         ]);
 
         $item = CategoryQuestion::create($validated);
@@ -142,6 +143,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'category_name' => 'required|string|max:255',
+            'role'          => 'required|in:wife,husband',
         ]);
 
         $item = CategoryQuestion::findOrFail($id);

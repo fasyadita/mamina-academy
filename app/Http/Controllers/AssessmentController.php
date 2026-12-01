@@ -20,10 +20,14 @@ class AssessmentController extends Controller
     public function index()
     {
         $businessTypes = BusinessType::orderBy('id')->get(['id', 'business_name']);
-        
+
+        // Urutkan agar semua kategori Istri ('wife') tampil dulu, lalu Suami ('husband')
         $categories = CategoryQuestion::with(['questions' => function ($q) {
             $q->orderBy('id');
-        }])->orderBy('id')->get();
+        }])
+            ->orderByRaw("FIELD(role, 'wife', 'husband')")
+            ->orderBy('id')
+            ->get();
 
         return view('assessment', [
             'businessTypes' => $businessTypes,
@@ -55,9 +59,15 @@ class AssessmentController extends Controller
         // Cat 6: Data & Statistik (Q11, Q12) -> Suami
 
         $answers = $validated['answers'];
-        $categories = CategoryQuestion::with('questions')->orderBy('id')->get();
+        $categories = CategoryQuestion::with('questions')
+            ->orderByRaw("FIELD(role, 'wife', 'husband')")
+            ->orderBy('id')
+            ->get();
 
         $dimensionScores = [];
+        $wifeScoresList = [];
+        $husbandScoresList = [];
+
         foreach ($categories as $cat) {
             $sum = 0;
             $count = 0;
@@ -66,15 +76,34 @@ class AssessmentController extends Controller
                 $sum += $score;
                 $count++;
             }
-            // Rumus Skor Dimensi (%) = (Total nilai 2 pertanyaan / 10) * 100
-            $dimScore = ($count > 0) ? round(($sum / 10) * 100, 2) : 0;
-            $dimensionScores[$cat->id] = [
-                'name' => $cat->category_name,
+
+            // Skor maksimal per dimensi = jumlah soal * 5
+            $maxScore = $count * 5;
+            $dimScore = ($maxScore > 0) ? round(($sum / $maxScore) * 100, 2) : 0;
+            $role = $cat->role ?? ($cat->id <= 3 ? 'wife' : 'husband');
+
+            if ($role === 'wife') {
+                $wifeScoresList[] = $dimScore;
+            } else {
+                $husbandScoresList[] = $dimScore;
+            }
+
+            $dimensionScores[] = [
+                'name'  => $cat->category_name,
                 'score' => $dimScore,
-                'role' => $cat->id <= 3 ? 'wife' : 'husband',
+                'role'  => $role,
                 'level' => $this->getDimensionLevel($dimScore),
             ];
         }
+
+        // Rata-rata dinamis sesuai jumlah kategori Istri & Suami
+        $wifeScore = count($wifeScoresList) > 0
+            ? round(array_sum($wifeScoresList) / count($wifeScoresList), 2)
+            : 0;
+
+        $husbandScore = count($husbandScoresList) > 0
+            ? round(array_sum($husbandScoresList) / count($husbandScoresList), 2)
+            : 0;
 
         // Skor Istri: Rata-rata dari Cat 1 + Cat 2 + Cat 3 (÷ 3)
         $wifeScore = round(($dimensionScores[1]['score'] + $dimensionScores[2]['score'] + $dimensionScores[3]['score']) / 3, 2);

@@ -11,6 +11,7 @@
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -237,7 +238,7 @@
             <div class="bg-[#FAF7F2] rounded-3xl p-6 md:p-8 border border-[#EBE4D8] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
                 <div class="relative z-10">
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FFE5D9] text-[#E76F51] mb-3">
-                        <span>✨</span> Panel Admin - Mamina Academy
+                        Panel Admin - Mamina Academy
                     </div>
                     <h2 class="text-2xl md:text-3xl font-extrabold text-[#264653] tracking-tight">
                         Selamat Datang Kembali, <span class="text-[#2A9D8F]">{{ auth()->user()->name ?? 'Admin' }}!</span>
@@ -263,7 +264,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <div class="bg-[#FAF7F2] rounded-3xl p-6 border border-[#EBE4D8] shadow-2xs">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="w-11 h-11 rounded-2xl bg-[#EAF7F4] text-[#2A9D8F] flex items-center justify-center text-xl">👥</span>
+                        <span class="w-11 h-11 rounded-2xl bg-[#EAF7F4] text-[#2A9D8F] flex items-center justify-center"> <i class="fas fa-users text-lg"></i> </span>
                         <span class="text-xs font-bold text-[#2A9D8F] bg-[#EAF7F4] px-2.5 py-1 rounded-full">Total Responden</span>
                     </div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Total Responden</p>
@@ -272,7 +273,7 @@
 
                 <div class="bg-[#FAF7F2] rounded-3xl p-6 border border-[#EBE4D8] shadow-2xs">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="w-11 h-11 rounded-2xl bg-[#FFF4EE] text-[#E76F51] flex items-center justify-center text-xl">🏢</span>
+                        <span class="w-11 h-11 rounded-2xl bg-[#FFF4EE] text-[#E76F51] flex items-center justify-center text-xl"><i class="fas fa-tags text-lg"></i></span>
                         <span class="text-xs font-bold text-[#E76F51] bg-[#FFF4EE] px-2.5 py-1 rounded-full">Aktif</span>
                     </div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Business Type</p>
@@ -290,7 +291,7 @@
 
                 <div class="bg-[#FAF7F2] rounded-3xl p-6 border border-[#EBE4D8] shadow-2xs">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="w-11 h-11 rounded-2xl bg-[#FFF4EE] text-[#E76F51] flex items-center justify-center text-xl">❓</span>
+                        <span class="w-11 h-11 rounded-2xl bg-[#FFF4EE] text-[#E76F51] flex items-center justify-center text-xl"><i class="fas fa-circle-question text-lg"></i></span>
                         <span class="text-xs font-bold text-[#2A9D8F] bg-[#EAF7F4] px-2.5 py-1 rounded-full">Skala 1–5</span>
                     </div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Total Question</p>
@@ -476,14 +477,14 @@
                     <p class="text-sm text-[#64748B]">Cek hasil asesment setiap user </p>
                 </div>
 
-                <form method="GET" action="{{ route('dashboard') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full  hover:bg-[#238276] text-white text-sm font-semibold shadow-xs transition-all cursor-pointer">
+                <form method="GET" action="{{ route('dashboard') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full  text-white text-sm font-semibold shadow-xs transition-all cursor-pointer">
                     <input
                         type="text"
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari bisnis, pasangan, WA..."
                         class="px-4 py-2.5 rounded-xl bg-white border border-[#E0D7C8] text-sm text-[#2C3E50] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40" />
-                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#2A9D8F] hover:bg-[#238276] text-white text-sm font-semibold transition-colors cursor-pointer">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl  text-white bg-[#2A9D8F]  text-sm font-semibold ">
                         Cari
                     </button>
                 </form>
@@ -775,27 +776,36 @@
             },
         ];
 
+
         function getCategoryRole(cat) {
-            return (cat.id <= 3) ? 'wife' : 'husband';
+            return cat.role || 'wife';
         }
+
 
         // Navigasi Tab
         function switchTab(tabName) {
-            const tabs = ['dashboard', 'content', 'result', 'business_types', 'category_questions', 'questions'];
-            const hasBadgeTabs = ['business_types', 'category_questions', 'questions'];
+            // Simpan posisi tab terakhir ke localStorage browser
+            localStorage.setItem('activeAdminTab', tabName);
 
+            // Bersihkan parameter ?search / ?page di URL jika pindah dari tab 'result'
+            if (tabName !== 'result' && window.location.search) {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+
+            const tabs = ['dashboard', 'content', 'result', 'business_types', 'category_questions', 'questions'];
             tabs.forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+                const tabEl = document.getElementById(`tab-${t}`);
+                if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
+
                 const navBtn = document.getElementById(`nav-${t}`);
                 if (!navBtn) return;
 
-                // Gunakan justify-between hanya untuk menu yang punya badge angka di kanan
-                const layoutClass = hasBadgeTabs.includes(t) ? 'justify-between' : 'gap-3';
-
                 if (t === tabName) {
-                    navBtn.className = `nav-item w-full flex items-center ${layoutClass} px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer bg-[#2A9D8F] text-white shadow-xs`;
+                    navBtn.classList.remove('text-[#5C6B73]', 'hover:bg-[#F5EFE6]', 'hover:text-[#264653]');
+                    navBtn.classList.add('bg-[#2A9D8F]', 'text-white', 'shadow-xs');
                 } else {
-                    navBtn.className = `nav-item w-full flex items-center ${layoutClass} px-4 py-3 rounded-2xl text-sm font-semibold text-[#5C6B73] hover:bg-[#F5EFE6] hover:text-[#264653] transition-all cursor-pointer`;
+                    navBtn.classList.remove('bg-[#2A9D8F]', 'text-white', 'shadow-xs');
+                    navBtn.classList.add('text-[#5C6B73]', 'hover:bg-[#F5EFE6]', 'hover:text-[#264653]');
                 }
             });
 
@@ -986,16 +996,25 @@
                 `;
             } else if (entity === 'category_question') {
                 const item = id ? categoryQuestions.find(c => c.id === id) : {
-                    category_name: ''
+                    category_name: '',
+                    role: 'wife'
                 };
                 titleEl.innerText = id ? 'Edit Category Question' : 'Tambah Category Question';
                 fieldsDiv.innerHTML = `
-                    <div>
-                        <label class="block text-xs font-bold text-[#264653] mb-1.5">Nama Kategori / Dimensi*</label>
-                        <input type="text" id="field_category_name" value="${item ? item.category_name : ''}" required placeholder="cth. Kompetensi Klinis"
-                            class="w-full px-4 py-3 rounded-xl bg-[#F5EFE6] border border-[#E0D7C8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40">
-                    </div>
-                `;
+        <div>
+            <label class="block text-xs font-bold text-[#264653] mb-1.5">Nama Kategori / Dimensi*</label>
+            <input type="text" id="field_category_name" value="${item ? item.category_name : ''}" required placeholder="cth. Kompetensi Klinis"
+                class="w-full px-4 py-3 rounded-xl bg-[#F5EFE6] border border-[#E0D7C8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40">
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-[#264653] mb-1.5">Peran (Suami / Istri)*</label>
+            <select id="field_category_role" class="w-full px-4 py-3 rounded-xl bg-[#F5EFE6] border border-[#E0D7C8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40">
+                <option value="wife" ${item && item.role === 'wife' ? 'selected' : ''}>👩‍⚕️ Istri (Kapabilitas & Layanan)</option>
+                <option value="husband" ${item && item.role === 'husband' ? 'selected' : ''}>👨‍💼 Suami (Bisnis & Sistem)</option>
+            </select>
+        </div>
+    `;
+
             } else if (entity === 'question') {
                 const item = id ? questions.find(q => q.id === id) : {
                     category_id: categoryQuestions[0]?.id || 1,
@@ -1051,10 +1070,12 @@
                 };
             } else if (entity === 'category_question') {
                 const name = document.getElementById('field_category_name').value.trim();
+                const role = document.getElementById('field_category_role').value;
                 if (!name) return alert('Nama Kategori wajib diisi');
                 url = id ? `/admin/category-questions/${id}` : '/admin/category-questions';
                 payload = {
-                    category_name: name
+                    category_name: name,
+                    role: role
                 };
             } else if (entity === 'question') {
                 const catId = parseInt(document.getElementById('field_category_id').value);
@@ -1164,6 +1185,18 @@
         renderBusinessTypesTable();
         renderCategoryQuestionsTable();
         renderQuestionsTable();
+
+        // Pertahankan tab terakhir saat halaman di-refresh / reload
+        const urlParams = new URLSearchParams(window.location.search);
+        const savedTab = localStorage.getItem('activeAdminTab');
+
+        if (urlParams.get('tab') === 'result' || urlParams.has('search') || urlParams.has('page')) {
+            switchTab('result');
+        } else if (savedTab && document.getElementById(`tab-${savedTab}`)) {
+            switchTab(savedTab);
+        } else {
+            switchTab('dashboard');
+        }
     </script>
 </body>
 

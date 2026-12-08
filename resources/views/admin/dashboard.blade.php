@@ -94,7 +94,7 @@
     <!-- ========================================================
          SIDEBAR NAVIGATION (Terinspirasi Panel Kiri Login)
     ======================================================== -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-[#FAF7F2] border-r border-[#EBE4D8] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-[#FAF7F2] border-r border-[#EBE4D8] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto transition-transform duration-200 ease-in-out">
         <div>
             <!-- Brand Header dengan sentuhan gradient lembut seperti halaman login -->
             <div class="p-6 m-4 rounded-2xl bg-gradient-to-br from-[#FFE5D9]/80 via-[#FAF7F2] to-[#D8F3DC]/80 border border-[#EBE4D8]">
@@ -137,8 +137,9 @@
 
                 <button onclick="switchTab('result')" id="nav-result"
                     class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-[#5C6B73] hover:bg-[#F5EFE6] hover:text-[#264653] transition-all cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    <!-- Ikon Clipboard Hasil / Analitik -->
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <span>Hasil Asesment</span>
                 </button>
@@ -471,22 +472,70 @@
         ======================================================== -->
 
         <section id="tab-result" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-extrabold text-[#264653]">Hasil Asesment User </h2>
-                    <p class="text-sm text-[#64748B]">Cek hasil asesment setiap user </p>
+                    <h2 class="text-2xl font-extrabold text-[#264653]">Hasil Asesment User</h2>
+                    <p class="text-sm text-[#64748B]">Cek hasil asesment setiap user</p>
                 </div>
 
-                <form method="GET" action="{{ route('dashboard') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full  text-white text-sm font-semibold shadow-xs transition-all cursor-pointer">
-                    <input
-                        type="text"
-                        name="search"
-                        value="{{ request('search') }}"
-                        placeholder="Cari bisnis, pasangan, WA..."
-                        class="px-4 py-2.5 rounded-xl bg-white border border-[#E0D7C8] text-sm text-[#2C3E50] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40" />
-                    <button type="submit" class="px-4 py-2.5 rounded-xl  text-white bg-[#2A9D8F]  text-sm font-semibold ">
-                        Cari
+                <form method="GET" action="{{ route('dashboard') }}"
+                    class="flex flex-wrap items-center gap-2.5 bg-[#FAF7F2] p-2 rounded-2xl border border-[#EBE4D8] shadow-2xs">
+                    <input type="hidden" name="tab" value="result">
+
+                    <!-- Filter Profil Hasil -->
+                    <div class="relative">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#2A9D8F]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                        </span>
+                        <select
+                            name="result_id"
+                            onchange="this.form.submit()"
+                            class="appearance-none pl-10 pr-9 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/30 {{ request()->filled('result_id') ? 'bg-[#EAF7F4] border border-[#2A9D8F] text-[#264653]' : 'bg-white border border-[#E0D7C8] text-[#264653] hover:border-[#2A9D8F]/60' }}">
+                            <option value="">Semua Profil Hasil</option>
+                            @foreach($categoryResults ?? [] as $cr)
+                            <option value="{{ $cr->id }}" {{ request('result_id') == $cr->id ? 'selected' : '' }}>
+                                {{ $cr->category_name }}
+                            </option>
+                            @endforeach
+                        </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- Input Pencarian -->
+                    <div class="relative flex-1 sm:flex-initial">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ request('search') }}"
+                            placeholder="Cari bisnis, pasangan, WA..."
+                            class="w-full sm:w-56 pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#E0D7C8] text-xs font-medium text-[#2C3E50] placeholder-[#94A3B8] focus:outline-none focus:border-[#2A9D8F] focus:ring-2 focus:ring-[#2A9D8F]/30 transition-all" />
+                    </div>
+
+                    <!-- Tombol Cari -->
+                    <button type="submit"
+                        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2A9D8F] hover:bg-[#238276] text-white text-xs font-bold shadow-xs transition-all cursor-pointer">
+                        <span>Cari</span>
                     </button>
+
+                    <!-- Tombol Reset -->
+                    @if(request()->filled('search') || request()->filled('result_id'))
+                    <a href="{{ route('dashboard', ['tab' => 'result']) }}"
+                        class="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl bg-[#FFF4EE] hover:bg-[#FFE5D9] border border-[#FCD9C6] text-xs font-bold text-[#E76F51] transition-all">
+                        <span>✕</span>
+                        <span>Reset</span>
+                    </a>
+                    @endif
                 </form>
             </div>
 
@@ -515,7 +564,7 @@
                             }
 
                             // Pesan otomatis WhatsApp
-                            $profileName = $user->resultProfile->category_name ?? $user->resultProfile->name ?? 'Builder Couple';
+                            $profileName = $user->categoryResult->category_name ?? 'Builder Couple';
                             $waMessage = urlencode("Halo Kak {$user->wife_name} & Kak {$user->husband_name} dari *{$user->business_name}*! Terima kasih telah mengisi Couplepreneur Matrix Assessment. Profil kalian adalah *{$profileName}* (Skor Istri: {$user->wife_score}%, Skor Suami: {$user->husband_score}%).");
                             @endphp
 
@@ -1190,7 +1239,7 @@
         const urlParams = new URLSearchParams(window.location.search);
         const savedTab = localStorage.getItem('activeAdminTab');
 
-        if (urlParams.get('tab') === 'result' || urlParams.has('search') || urlParams.has('page')) {
+        if (urlParams.get('tab') === 'result' || urlParams.has('search') || urlParams.has('result_id') || urlParams.has('page')) {
             switchTab('result');
         } else if (savedTab && document.getElementById(`tab-${savedTab}`)) {
             switchTab(savedTab);

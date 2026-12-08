@@ -27,10 +27,10 @@ class AdminController extends Controller
         $totalAssessments = AssessmentUser::count();
         $recentAssessments = AssessmentUser::with(['businessType', 'categoryResult'])
             ->latest('created_at')
-            ->take(10)
+            ->take(5)
             ->get();
 
-        // Data lengkap untuk tab "Hasil Asesment" (dengan pencarian & pagination)
+        // Data lengkap untuk tab "Hasil Asesment" (dengan pencarian, filter profil & pagination)
         $usersQuery = AssessmentUser::with(['businessType', 'categoryResult'])
             ->whereNotNull('wife_score')
             ->latest('created_at');
@@ -43,6 +43,10 @@ class AdminController extends Controller
                     ->orWhere('husband_name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
             });
+        }
+
+        if ($request->filled('result_id')) {
+            $usersQuery->where('result_id', $request->result_id);
         }
 
         $users = $usersQuery->paginate(10)->withQueryString();
@@ -71,6 +75,7 @@ class AdminController extends Controller
             'totalAssessments'  => $totalAssessments,
             'recentAssessments' => $recentAssessments,
             'profileStats'      => $profileStats,
+            'categoryResults'   => $allProfiles,
             'users'             => $users,
         ]);
     }

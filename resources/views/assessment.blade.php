@@ -49,7 +49,7 @@
 
 <body class="min-h-screen antialiased">
 
-    <main class="max-w-4xl mx-auto px-4 py-8 md:py-8">
+    <main class="max-w-4xl mx-auto px-4 py-8 md:py-5">
 
         <!-- ========================================================
              STEP 1: LANDING HERO
@@ -65,7 +65,7 @@
                 Seberapa Siap <span class="text-[#2A9D8F]">Kalian</span> sebagai Couplepreneur?
             </h1>
 
-            <p class="text-[#64748B] text-base md:text-lg max-w-2xl mb-8 leading-relaxed">
+            <p class="text-[#64748B] text-base md:text-lg max-w-2xl mb-5 leading-relaxed">
                 Temukan peta peran kalian berdua dalam bisnis baby spa atau praktik bidan dan tahu persis bagian mana yang perlu diperkuat.
             </p>
 
@@ -134,18 +134,35 @@
                 </p>
             </div>
 
-            <!-- Tambahkan novalidate di tag form -->
-            <form id="profile-form" onsubmit="event.preventDefault(); validateAndGoToStep3();" class="space-y-6">
+            <!-- Form Profil dengan custom styled validation -->
+            <form id="profile-form" novalidate onsubmit="event.preventDefault(); validateAndGoToStep3();" class="space-y-6">
+                <!-- Warning Banner jika form belum lengkap -->
+                <div id="profile-warning-banner" class="hidden flex items-start gap-3 p-4 rounded-2xl bg-[#FFF4EE] border border-[#FCD9C6] text-[#C8553D] shadow-2xs">
+                    <div class="w-8 h-8 rounded-xl bg-[#FFE5D9] text-[#E76F51] flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-[#9E3B26]">Data Profil Belum Lengkap</p>
+                        <p id="profile-warning-text" class="text-xs text-[#C8553D] mt-0.5 leading-relaxed">
+                            Mohon lengkapi semua kolom yang bertanda wajib (*) sebelum melanjutkan ke pertanyaan.
+                        </p>
+                    </div>
+                </div>
+
                 <!-- Nama Bisnis -->
                 <div>
                     <label class="block text-sm font-semibold text-[#2C3E50] mb-2">Nama Bisnis*</label>
                     <input
                         type="text"
                         id="input_business_name"
+                        oninput="clearProfileError('business_name')"
                         placeholder="cth. Mamina Baby Spa & Care"
-                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors"
-                        required />
-                    <p id="err_business_name" class="hidden text-red-500 text-xs mt-1.5">Nama Bisnis wajib diisi</p>
+                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors" />
+                    <p id="err_business_name" class="hidden flex items-center gap-1.5 text-[#E76F51] font-semibold text-xs mt-1.5">
+                        <span>⚠</span><span>Nama Bisnis wajib diisi</span>
+                    </p>
                 </div>
 
                 <!-- Nama Istri -->
@@ -154,10 +171,12 @@
                     <input
                         type="text"
                         id="input_wife_name"
+                        oninput="clearProfileError('wife_name')"
                         placeholder="cth. Bdn. Sarah Amanda, S.Tr.Keb"
-                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors"
-                        required />
-                    <p id="err_wife_name" class="hidden text-red-500 text-xs mt-1.5">Nama Istri wajib diisi</p>
+                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors" />
+                    <p id="err_wife_name" class="hidden flex items-center gap-1.5 text-[#E76F51] font-semibold text-xs mt-1.5">
+                        <span>⚠</span><span>Nama Istri wajib diisi</span>
+                    </p>
                 </div>
 
                 <!-- Nama Suami -->
@@ -166,10 +185,12 @@
                     <input
                         type="text"
                         id="input_husband_name"
+                        oninput="clearProfileError('husband_name')"
                         placeholder="cth. Dimas Pratama, S.E"
-                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors"
-                        required />
-                    <p id="err_husband_name" class="hidden text-red-500 text-xs mt-1.5">Nama Suami wajib diisi</p>
+                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors" />
+                    <p id="err_husband_name" class="hidden flex items-center gap-1.5 text-[#E76F51] font-semibold text-xs mt-1.5">
+                        <span>⚠</span><span>Nama Suami wajib diisi</span>
+                    </p>
                 </div>
 
                 <!-- Nomor Whatsapp -->
@@ -178,10 +199,12 @@
                     <input
                         type="tel"
                         id="input_phone"
+                        oninput="clearProfileError('phone')"
                         placeholder="cth. 081234567890"
-                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors"
-                        required />
-                    <p id="err_phone" class="hidden text-red-500 text-xs mt-1.5">Nomor WhatsApp wajib diisi</p>
+                        class="w-full px-4 py-3.5 rounded-xl bg-[#F4EFE6] border border-[#E0D7C8] focus:outline-none focus:ring-2 focus:ring-[#2A9D8F]/40 text-[#2C3E50] placeholder-[#A0988A] transition-colors" />
+                    <p id="err_phone" class="hidden flex items-center gap-1.5 text-[#E76F51] font-semibold text-xs mt-1.5">
+                        <span>⚠</span><span>Nomor WhatsApp wajib diisi</span>
+                    </p>
                 </div>
 
                 <!-- Jenis Bisnis -->
@@ -238,7 +261,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                 <!-- Sidebar Kiri -->
-                <div class="lg:col-span-4 bg-[#FAF7F2] rounded-3xl p-6 border border-[#EBE4D8] shadow-sm">
+                <div class="lg:col-span-4 lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto bg-[#FAF7F2] rounded-3xl p-6 border border-[#EBE4D8] shadow-sm">
                     <!-- Role Pill -->
                     <div id="role-badge" class="mb-6">
                         <!-- Injected by JS -->
@@ -461,20 +484,58 @@
             }
         }
 
+        function clearProfileError(fieldKey) {
+            const input = document.getElementById(`input_${fieldKey}`);
+            const err = document.getElementById(`err_${fieldKey}`);
+            if (input) {
+                input.classList.remove('border-[#E76F51]', 'bg-[#FFF4EE]', 'focus:ring-[#E76F51]/30');
+                input.classList.add('border-[#E0D7C8]', 'bg-[#F4EFE6]', 'focus:ring-[#2A9D8F]/40');
+            }
+            if (err) err.classList.add('hidden');
+
+            const allFilled = ['business_name', 'wife_name', 'husband_name', 'phone']
+                .every(k => document.getElementById(`input_${k}`)?.value.trim());
+            if (allFilled) {
+                document.getElementById('profile-warning-banner')?.classList.add('hidden');
+            }
+        }
+
         function validateAndGoToStep3() {
-            const bName = document.getElementById('input_business_name').value.trim();
-            const wName = document.getElementById('input_wife_name').value.trim();
-            const hName = document.getElementById('input_husband_name').value.trim();
-            const phone = document.getElementById('input_phone').value.trim();
+            const fields = [
+                { key: 'business_name', label: 'Nama Bisnis' },
+                { key: 'wife_name', label: 'Nama Istri' },
+                { key: 'husband_name', label: 'Nama Suami' },
+                { key: 'phone', label: 'Nomor WhatsApp' },
+            ];
 
-            let hasError = false;
-            document.getElementById('err_business_name').classList.toggle('hidden', !!bName);
-            document.getElementById('err_wife_name').classList.toggle('hidden', !!wName);
-            document.getElementById('err_husband_name').classList.toggle('hidden', !!hName);
-            document.getElementById('err_phone').classList.toggle('hidden', !!phone);
+            const missing = [];
+            fields.forEach(({ key, label }) => {
+                const input = document.getElementById(`input_${key}`);
+                const err = document.getElementById(`err_${key}`);
+                const isEmpty = !input.value.trim();
 
-            if (!bName || !wName || !hName || !phone) return;
+                err.classList.toggle('hidden', !isEmpty);
+                if (isEmpty) {
+                    missing.push(label);
+                    input.classList.remove('border-[#E0D7C8]', 'bg-[#F4EFE6]', 'focus:ring-[#2A9D8F]/40');
+                    input.classList.add('border-[#E76F51]', 'bg-[#FFF4EE]', 'focus:ring-[#E76F51]/30');
+                } else {
+                    input.classList.remove('border-[#E76F51]', 'bg-[#FFF4EE]', 'focus:ring-[#E76F51]/30');
+                    input.classList.add('border-[#E0D7C8]', 'bg-[#F4EFE6]', 'focus:ring-[#2A9D8F]/40');
+                }
+            });
 
+            const banner = document.getElementById('profile-warning-banner');
+            const bannerText = document.getElementById('profile-warning-text');
+
+            if (missing.length > 0) {
+                bannerText.textContent = `Mohon lengkapi kolom wajib berikut sebelum melanjutkan: ${missing.join(', ')}.`;
+                banner.classList.remove('hidden');
+                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            banner.classList.add('hidden');
             goToStep(3);
         }
 

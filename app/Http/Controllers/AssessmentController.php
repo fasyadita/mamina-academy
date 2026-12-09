@@ -82,10 +82,12 @@ class AssessmentController extends Controller
             $dimScore = ($maxScore > 0) ? round(($sum / $maxScore) * 100, 2) : 0;
             $role = $cat->role ?? ($cat->id <= 3 ? 'wife' : 'husband');
 
-            if ($role === 'wife') {
-                $wifeScoresList[] = $dimScore;
-            } else {
-                $husbandScoresList[] = $dimScore;
+            if ($count > 0) {
+                if ($role === 'wife') {
+                    $wifeScoresList[] = $dimScore;
+                } else {
+                    $husbandScoresList[] = $dimScore;
+                }
             }
 
             $dimensionScores[] = [
@@ -104,12 +106,6 @@ class AssessmentController extends Controller
         $husbandScore = count($husbandScoresList) > 0
             ? round(array_sum($husbandScoresList) / count($husbandScoresList), 2)
             : 0;
-
-        // Skor Istri: Rata-rata dari Cat 1 + Cat 2 + Cat 3 (÷ 3)
-        $wifeScore = round(($dimensionScores[1]['score'] + $dimensionScores[2]['score'] + $dimensionScores[3]['score']) / 3, 2);
-
-        // Skor Suami: Rata-rata dari Cat 4 + Cat 5 + Cat 6 (÷ 3)
-        $husbandScore = round(($dimensionScores[4]['score'] + $dimensionScores[5]['score'] + $dimensionScores[6]['score']) / 3, 2);
 
         // Penentuan Profil Pasangan
         $profileName = $this->determineProfile($wifeScore, $husbandScore);
